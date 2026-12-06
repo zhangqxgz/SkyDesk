@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+dist-ssr/
+*.local
+src-tauri/target/
+src-tauri/gen/
+
+# Internal memory and docs (public repository)
+AGENTS.md
+docs/
+
+# Secrets / environment
+.env
+.env.*
+!.env.example
+
+# Logs and local previews
+*.log
+logs/
+.preview/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Tauri local signing
+*.p12
+*.pfx
+*.cer
+*.key
