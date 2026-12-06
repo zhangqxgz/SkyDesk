@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Toaster, toast } from "sonner";
 import { Logo } from "@/components/Logo";
+import { ResizeHandles } from "@/components/ResizeHandles";
 import i18n from "@/i18n";
 import { call, isTauri } from "@/lib/tauri";
 import { AircraftDetail } from "./features/aircraft/components/AircraftDetail";
@@ -125,6 +126,7 @@ export default function App() {
     return (
       <>
         <SetupScreen onConnected={() => undefined} />
+        <ResizeHandles />
         <Toaster
           position="bottom-center"
           theme={settings.theme}
@@ -202,6 +204,7 @@ export default function App() {
       </div>
 
       <SettingsSheet />
+      <ResizeHandles />
       <Toaster
         position="bottom-center"
         theme={settings.theme}

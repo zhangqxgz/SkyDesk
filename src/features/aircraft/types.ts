@@ -52,6 +52,7 @@ export type Settings = {
   alwaysOnTop: boolean;
   skipTaskbar: boolean;
   minimizeToTray: boolean;
+  startOnStartup: boolean;
 };
 
 export type TestResult = {

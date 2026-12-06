@@ -64,12 +64,20 @@ export function useBootstrap() {
           "skydesk://status",
           (event) => useAppStore.getState().setStatus(event.payload),
         );
+        const settingsUnlisten = await listen("skydesk://open-settings", () => {
+          useAppStore.getState().setSettingsOpen(true);
+        });
         if (disposed) {
           snapshotUnlisten();
           statusUnlisten();
+          settingsUnlisten();
           return;
         }
-        unlisteners.push(snapshotUnlisten, statusUnlisten);
+        unlisteners.push(
+          snapshotUnlisten,
+          statusUnlisten,
+          settingsUnlisten,
+        );
       })();
     }
 

@@ -368,6 +368,30 @@ function SettingsForm({ onClose }: { onClose: () => void }) {
               onChange={(alwaysOnTop) => update({ alwaysOnTop })}
             />
           </Row>
+          <div className="divider opacity-60" />
+          <Row label={t("settings.startOnStartup")}>
+            <Toggle
+              label={t("settings.startOnStartup")}
+              value={draft.startOnStartup}
+              onChange={(startOnStartup) => update({ startOnStartup })}
+            />
+          </Row>
+          <div className="divider opacity-60" />
+          <Row label={t("settings.minimizeToTray")}>
+            <Toggle
+              label={t("settings.minimizeToTray")}
+              value={draft.minimizeToTray}
+              onChange={(minimizeToTray) => update({ minimizeToTray })}
+            />
+          </Row>
+          <div className="divider opacity-60" />
+          <Row label={t("settings.skipTaskbar")}>
+            <Toggle
+              label={t("settings.skipTaskbar")}
+              value={draft.skipTaskbar}
+              onChange={(skipTaskbar) => update({ skipTaskbar })}
+            />
+          </Row>
         </Section>
 
         <Section title={t("settings.about")}>

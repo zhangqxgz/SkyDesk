@@ -1,3 +1,4 @@
+use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -15,6 +16,7 @@ pub struct SharedState {
     pub client: reqwest::Client,
     pub settings_tx: watch::Sender<Settings>,
     pub refresh: Notify,
+    pub quitting: AtomicBool,
 }
 
 pub type Shared = Arc<SharedState>;
@@ -26,6 +28,15 @@ impl SharedState {
 
         let db = Db::open(directory.join("skydesk.db"))?;
         let mut settings = db.load_settings().unwrap_or_default();
+
+        // Tray support on Linux depends on the desktop environment. Until it
+        // has been verified there, keep the window reachable through the
+        // taskbar and the normal close button.
+        #[cfg(target_os = "linux")]
+        {
+            settings.minimize_to_tray = false;
+            settings.skip_taskbar = false;
+        }
 
         // Development convenience: a local environment variable can supply the
         // backend address without ever writing it into the repository.
@@ -50,6 +61,7 @@ impl SharedState {
             client,
             settings_tx,
             refresh: Notify::new(),
+            quitting: AtomicBool::new(false),
         });
 
         Ok((shared, settings))

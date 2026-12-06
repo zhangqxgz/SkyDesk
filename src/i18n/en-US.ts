@@ -85,6 +85,8 @@ const enUS = {
     window: "Window",
     alwaysOnTop: "Always on top",
     skipTaskbar: "Hide from taskbar",
+    minimizeToTray: "Hide to tray on close",
+    startOnStartup: "Start on startup",
     about: "About",
     version: "Version",
     github: "GitHub",

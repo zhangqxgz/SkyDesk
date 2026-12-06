@@ -84,6 +84,8 @@ const zhCN = {
     window: "窗口",
     alwaysOnTop: "窗口置顶",
     skipTaskbar: "隐藏任务栏图标",
+    minimizeToTray: "关闭/最小化时隐藏到托盘",
+    startOnStartup: "开机启动",
     about: "关于",
     version: "版本",
     github: "GitHub",

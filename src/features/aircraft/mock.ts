@@ -11,8 +11,9 @@ export const defaultSettings: Settings = {
   language: "zh-CN",
   theme: "dark",
   alwaysOnTop: true,
-  skipTaskbar: false,
+  skipTaskbar: true,
   minimizeToTray: true,
+  startOnStartup: false,
 };
 
 export const previewSettings: Settings = {

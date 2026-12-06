@@ -1,15 +1,17 @@
 use tauri::{AppHandle, Manager, State};
+use tauri_plugin_autostart::ManagerExt;
 
 use crate::aircraft::models::{Settings, Snapshot, Status, TestResult};
 use crate::aircraft::provider::{normalize_base, SkyspotterProvider};
 use crate::state::Shared;
+use crate::tray::TrayState;
 
 pub fn apply_window_settings(app: &AppHandle, settings: &Settings) {
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.set_always_on_top(settings.always_on_top);
-        // The tray is introduced in Phase 2. Until then, keep the window in
-        // the taskbar so minimizing can never make it unreachable.
-        let _ = window.set_skip_taskbar(false);
+        // A taskbar-less window is only safe when the tray can bring it back.
+        let skip_taskbar = settings.skip_taskbar && settings.minimize_to_tray;
+        let _ = window.set_skip_taskbar(skip_taskbar);
     }
 }
 
@@ -43,11 +45,26 @@ pub async fn save_settings(
     if next.theme != "light" {
         next.theme = "dark".to_string();
     }
+    if !next.minimize_to_tray {
+        next.skip_taskbar = false;
+    }
 
     *shared.settings.write().await = next.clone();
     shared.db.save_settings(&next)?;
     let _ = shared.settings_tx.send(next.clone());
     apply_window_settings(&app, &next);
+
+    if let Some(tray) = app.try_state::<TrayState>() {
+        let _ = tray.pin.set_checked(next.always_on_top);
+    }
+
+    if next.start_on_startup {
+        if let Err(error) = app.autolaunch().enable() {
+            tracing::warn!("failed to enable autostart: {error}");
+        }
+    } else if let Err(error) = app.autolaunch().disable() {
+        tracing::warn!("failed to disable autostart: {error}");
+    }
 
     Ok(next)
 }
@@ -100,7 +117,17 @@ pub async fn refresh_now(state: State<'_, Shared>) -> Result<(), String> {
 #[tauri::command]
 pub fn minimize_window(app: AppHandle) -> Result<(), String> {
     if let Some(window) = app.get_webview_window("main") {
-        window.minimize().map_err(|error| error.to_string())?;
+        let minimize_to_tray = app
+            .state::<Shared>()
+            .settings
+            .try_read()
+            .map(|settings| settings.minimize_to_tray)
+            .unwrap_or(true);
+        if minimize_to_tray {
+            window.hide().map_err(|error| error.to_string())?;
+        } else {
+            window.minimize().map_err(|error| error.to_string())?;
+        }
     }
     Ok(())
 }
@@ -108,17 +135,15 @@ pub fn minimize_window(app: AppHandle) -> Result<(), String> {
 #[tauri::command]
 pub fn close_window(app: AppHandle) -> Result<(), String> {
     if let Some(window) = app.get_webview_window("main") {
+        // The close-request handler decides between hiding to the tray and
+        // actually exiting.
         window.close().map_err(|error| error.to_string())?;
     }
     Ok(())
 }
 
-#[tauri::command]
-pub async fn toggle_always_on_top(
-    app: AppHandle,
-    state: State<'_, Shared>,
-) -> Result<bool, String> {
-    let shared = state.inner().clone();
+pub async fn toggle_always_on_top_impl(app: &AppHandle) -> Result<bool, String> {
+    let shared = app.state::<Shared>().inner().clone();
     let mut guard = shared.settings.write().await;
     let next = !guard.always_on_top;
     guard.always_on_top = next;
@@ -127,7 +152,12 @@ pub async fn toggle_always_on_top(
 
     shared.db.save_settings(&updated)?;
     let _ = shared.settings_tx.send(updated.clone());
-    apply_window_settings(&app, &updated);
+    apply_window_settings(app, &updated);
 
     Ok(next)
+}
+
+#[tauri::command]
+pub async fn toggle_always_on_top(app: AppHandle) -> Result<bool, String> {
+    toggle_always_on_top_impl(&app).await
 }

@@ -13,6 +13,7 @@ pub struct Settings {
     pub always_on_top: bool,
     pub skip_taskbar: bool,
     pub minimize_to_tray: bool,
+    pub start_on_startup: bool,
 }
 
 impl Default for Settings {
@@ -26,8 +27,9 @@ impl Default for Settings {
             language: "zh-CN".to_string(),
             theme: "dark".to_string(),
             always_on_top: true,
-            skip_taskbar: false,
+            skip_taskbar: true,
             minimize_to_tray: true,
+            start_on_startup: false,
         }
     }
 }
