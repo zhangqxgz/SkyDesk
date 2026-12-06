@@ -27,7 +27,7 @@ export function Header({
   return (
     <header
       data-tauri-drag-region
-      className="header-drag flex h-[54px] shrink-0 items-center gap-2.5 px-3.5"
+      className="flex h-[54px] shrink-0 items-center gap-2.5 px-3.5"
     >
       <Logo />
       <div data-tauri-drag-region className="min-w-0 flex-1 select-none">

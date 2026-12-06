@@ -133,10 +133,7 @@ impl SkyspotterProvider {
             return Err(ProviderError::Http(status.as_u16()));
         }
 
-        let raw: RawResponse = response
-            .json()
-            .await
-            .map_err(|_| ProviderError::Parse)?;
+        let raw: RawResponse = response.json().await.map_err(|_| ProviderError::Parse)?;
 
         if raw.code != 200 {
             return Err(ProviderError::Service(raw.code, raw.msg.clone()));
@@ -241,10 +238,8 @@ mod tests {
 
     #[test]
     fn tolerates_missing_optional_fields() {
-        let flight: RawFlight = serde_json::from_str(
-            r#"{"ic":"abc123","lt":1.0,"ln":2.0}"#,
-        )
-        .expect("flight");
+        let flight: RawFlight =
+            serde_json::from_str(r#"{"ic":"abc123","lt":1.0,"ln":2.0}"#).expect("flight");
         let aircraft = flight.into_aircraft().expect("aircraft");
         assert_eq!(aircraft.callsign, None);
         assert_eq!(aircraft.model, None);

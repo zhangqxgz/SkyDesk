@@ -23,7 +23,7 @@ page.on("requestfailed", (request) => {
   );
 });
 
-await page.goto("http://127.0.0.1:1420", { waitUntil: "domcontentloaded" });
+await page.goto("http://localhost:1420", { waitUntil: "domcontentloaded" });
 await page.waitForTimeout(7000);
 
 const state = await page.evaluate(() => {

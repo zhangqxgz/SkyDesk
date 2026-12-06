@@ -259,11 +259,6 @@ html.light .detail-sheet {
   color: var(--text-strong);
 }
 
-.header-drag {
-  app-region: drag;
-  -webkit-app-region: drag;
-}
-
 .icon-button {
   display: grid;
   width: 26px;
