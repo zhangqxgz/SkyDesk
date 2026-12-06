@@ -10,14 +10,26 @@ SkyDesk is a lightweight desktop flight-radar widget for Windows and Linux. It
 sits in a corner of your desktop, shows the aircraft flying near you, and stays
 out of the way.
 
-> **Status:** Windows build is verified end-to-end. The Linux build path is
-> implemented but still needs to be verified on a Linux host.
+> **Status:** Windows is verified end-to-end. Linux `.deb` and AppImage builds
+> have been compiled and smoke-tested under WSLg; a physical Linux desktop test
+> is still pending.
 
 ## Download
 
-Windows x64: [SkyDesk v0.1.0](https://github.com/zhangqxgz/SkyDesk/releases/tag/v0.1.0)
-(NSIS installer or MSI). The build is not code-signed, so Windows SmartScreen
-may warn.
+[SkyDesk v0.1.0 release](https://github.com/zhangqxgz/SkyDesk/releases/tag/v0.1.0):
+
+- **Windows x64:** NSIS installer or MSI. The build is not code-signed, so
+  Windows SmartScreen may warn.
+- **Linux x64:** `.deb` (Debian/Ubuntu) or portable AppImage.
+
+```bash
+# Debian / Ubuntu
+sudo apt install ./SkyDesk_0.1.0_amd64.deb
+
+# AppImage
+chmod +x SkyDesk_0.1.0_amd64.AppImage
+./SkyDesk_0.1.0_amd64.AppImage
+```
 
 ## What it does
 
@@ -83,9 +95,14 @@ npm run tauri build
 - **Windows 10/11:** uses the WebView2 runtime and the Windows tray. Window
   effects are best on Windows 11 (`micaDark`); Windows 10 and Linux use the CSS
   glass fallback.
-- **Linux:** requires WebKitGTK 4.1 and an AppIndicator-compatible tray. Window
-  blur depends on the compositor, so SkyDesk uses CSS glass there. The Linux
-  build has not yet been verified on a physical Linux host.
+- **Linux:** requires WebKitGTK 4.1, GTK 3 and an AppIndicator-compatible tray.
+  The `.deb` declares the runtime dependencies, including `fonts-noto-cjk` so
+  the default Chinese UI renders. AppImage users need those fonts installed
+  separately. The AppImage needs FUSE; use `--appimage-extract-and-run` when
+  FUSE is unavailable.
+- **Linux window blur:** Tauri does not provide native window blur on Linux;
+  SkyDesk uses CSS glass there. Tray and global shortcuts depend on the
+  desktop environment (Wayland may limit global shortcuts).
 - **Shortcut:** `Ctrl+Shift+R` shows/hides the widget. On Wayland it may be
   unavailable; the tray menu remains the fallback.
 
