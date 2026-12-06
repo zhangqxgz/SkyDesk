@@ -44,6 +44,26 @@ export function useBootstrap() {
           store.setSettings(settings);
           store.setSnapshot(snapshot);
           store.setStatus(status);
+
+          // The poller may have completed its first fetch between
+          // `get_status` and the event subscription. Do not show
+          // "unconfigured" while a real snapshot is already available.
+          if (settings.apiBase && status.state === "unconfigured") {
+            if (snapshot) {
+              const stale = snapshot.stale || snapshot.dataAge > 90;
+              useAppStore.getState().setStatus({
+                state: stale ? "stale" : "live",
+                message:
+                  snapshot.message && snapshot.message !== "success"
+                    ? snapshot.message
+                    : null,
+                lastSuccessAt: snapshot.fetchedAt,
+                dataAge: snapshot.dataAge,
+              });
+            } else {
+              useAppStore.getState().setStatus({ state: "preparing" });
+            }
+          }
           void i18n.changeLanguage(settings.language);
         } catch (error) {
           if (!disposed) {

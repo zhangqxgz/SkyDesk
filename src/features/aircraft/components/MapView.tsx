@@ -4,13 +4,21 @@ import {
   LngLatBounds,
   Map as MapLibreMap,
   Marker,
+  setWorkerUrl,
   type GeoJSONSource,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { circleRing } from "@/lib/geo";
 import type { DerivedAircraft, Theme } from "../types";
+
+// MapLibre 6 ships its worker as a separate ES module. Vite's dev server can
+// resolve it from node_modules, but a production build otherwise leaves the
+// worker URL pointing at an asset that does not exist. `?url` emits the file
+// and gives us a stable URL for both dev and release.
+setWorkerUrl(maplibreWorkerUrl);
 
 const STYLE_URLS: Record<Theme, string> = {
   dark: "https://tiles.openfreemap.org/styles/dark",

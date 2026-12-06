@@ -23,7 +23,9 @@ page.on("requestfailed", (request) => {
   );
 });
 
-await page.goto("http://localhost:1420", { waitUntil: "domcontentloaded" });
+const url = process.env.PREVIEW_URL ?? "http://localhost:1420";
+
+await page.goto(url, { waitUntil: "domcontentloaded" });
 await page.waitForTimeout(7000);
 
 const state = await page.evaluate(() => {
