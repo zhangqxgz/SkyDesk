@@ -13,6 +13,12 @@ out of the way.
 > **Status:** Windows build is verified end-to-end. The Linux build path is
 > implemented but still needs to be verified on a Linux host.
 
+## Download
+
+Windows x64: [SkyDesk v0.1.0](https://github.com/zhangqxgz/SkyDesk/releases/tag/v0.1.0)
+(NSIS installer or MSI). The build is not code-signed, so Windows SmartScreen
+may warn.
+
 ## What it does
 
 - Shows nearby aircraft on a dark, quiet map with a tracking-radius ring.
